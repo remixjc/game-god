@@ -1,0 +1,154 @@
+{
+  "schema_version": "1.0",
+  "game": "九霄问道",
+  "realm_ladder": ["炼气期", "筑基期", "金丹期", "元婴期", "化神期", "合体期", "大乘期"],
+  "stat_note": "base_stats 为 1 级数值，growth 为每级成长；crit 为暴击率，crit_dmg 为暴击伤害倍率。",
+  "characters": [
+    {
+      "id": "yunyi",
+      "name": "云翊",
+      "title": "青云剑宗·首席弟子",
+      "role": "近战输出",
+      "element": "金",
+      "faction": "青云剑宗",
+      "rarity": 5,
+      "realm": "筑基初期",
+      "weapon": "长剑「照夜」",
+      "base_stats": { "hp": 4200, "atk": 186, "def": 112, "spd": 118, "crit": 0.12, "crit_dmg": 1.6 },
+      "growth": { "hp": 320, "atk": 14.5, "def": 8.2, "spd": 1.1 },
+      "skills": ["yujian_liuguang", "tayun_gangfeng", "wanjian_guizong"],
+      "passive": {
+        "name": "剑心通明",
+        "desc": "每次暴击叠加 1 层「剑意」，最多 3 层；每层提升 8% 剑系伤害，是终结技的前置条件。"
+      },
+      "personality": "寡言、认死理，把「剑要快过念头」当口头禅。",
+      "story": "生于落霞坊市的铁匠家，十二岁被玄机上人从剑冢里拎出来——当时他正抱着一柄无人能拔的断剑睡着了。",
+      "art": {
+        "portrait": "art/characters/char_01_yunyi.png",
+        "turnaround": "art/characters/char_01_yunyi_turnaround.png"
+      },
+      "model_notes": {
+        "height_cm": 180,
+        "head_body_ratio": "7.2 头身",
+        "palette": ["#E9F2EF", "#8FB8B4", "#2E5A66", "#C9A227"],
+        "silhouette": "高马尾 + 外扩薄纱大袖，跑动时袖摆拉出长条拖影，剪影辨识度靠背后的剑鞘斜线",
+        "material": ["薄纱半透（alpha 0.55）", "棉麻道袍哑光", "青铜剑鞘金属度 0.8", "玉牌次表面散射"]
+      }
+    },
+    {
+      "id": "shenqingli",
+      "name": "沈青璃",
+      "title": "丹霞谷·悬壶弟子",
+      "role": "治疗辅助",
+      "element": "木",
+      "faction": "丹霞谷",
+      "rarity": 5,
+      "realm": "筑基中期",
+      "weapon": "青铜丹炉「小还丹」",
+      "base_stats": { "hp": 3800, "atk": 128, "def": 96, "spd": 106, "crit": 0.08, "crit_dmg": 1.5 },
+      "growth": { "hp": 280, "atk": 9.8, "def": 7.0, "spd": 0.9 },
+      "skills": ["qingmu_huichun", "taiyin_hanshui"],
+      "passive": {
+        "name": "药香盈袖",
+        "desc": "每次治疗溢出的部分转化为护盾（上限 15% 最大生命），让过量治疗不浪费。"
+      },
+      "personality": "温和但嘴毒，最擅长一边救人一边数落人。",
+      "story": "丹霞谷最年轻的执炉弟子，因私自把宗门秘药分给坊市流民被罚下山历练，反而成了队伍里唯一会做饭的人。",
+      "art": {
+        "portrait": "art/characters/char_02_shenqingli.png",
+        "turnaround": "art/characters/char_02_shenqingli_turnaround.png"
+      },
+      "model_notes": {
+        "height_cm": 165,
+        "head_body_ratio": "7.0 头身",
+        "palette": ["#DCEBE0", "#7FBFA8", "#2F6B5E", "#E8D9A8"],
+        "silhouette": "层叠广袖长裙 + 腰部药囊配件，站定时裙摆形成稳定三角，移动时飘带做次级动画",
+        "material": ["雪纺半透裙层（3 层叠加）", "玉簪高光", "青铜丹炉金属 + 炉口自发光"]
+      }
+    },
+    {
+      "id": "xuanji",
+      "name": "玄机上人",
+      "title": "青云剑宗·传功长老",
+      "role": "坦克控场",
+      "element": "土",
+      "faction": "青云剑宗",
+      "rarity": 5,
+      "realm": "化神中期",
+      "weapon": "拂尘「扫尘」",
+      "base_stats": { "hp": 6800, "atk": 142, "def": 198, "spd": 88, "crit": 0.05, "crit_dmg": 1.5 },
+      "growth": { "hp": 520, "atk": 10.2, "def": 14.6, "spd": 0.6 },
+      "skills": ["xuangui_zhenyue", "jiuxiao_leifu"],
+      "passive": {
+        "name": "镇岳不动",
+        "desc": "受到伤害时累计「岳势」，满 5 层自动释放一次范围嘲讽，无需消耗灵力。"
+      },
+      "personality": "看似糊涂，实则每一步都算好了，包括让弟子们以为是自己想通的。",
+      "story": "青云剑宗唯一一位拒绝飞升的长老，理由是「上面没有酒」。三百年来守剑冢，收徒只看剑心不看灵根。",
+      "art": { "portrait": "art/characters/char_03_xuanji.png", "turnaround": null },
+      "model_notes": {
+        "height_cm": 176,
+        "head_body_ratio": "7.4 头身",
+        "palette": ["#E4E4DE", "#9A9A92", "#3A3A38", "#B79A4E"],
+        "silhouette": "宽袍 + 长须 + 背后玉衡，白须占比大，远景靠「白须＋玉衡」两条亮色识别",
+        "material": ["道袍粗麻", "玉衡青玉半透", "拂尘白色毛发（毛发 shader）"]
+      }
+    },
+    {
+      "id": "yinwujiu",
+      "name": "殷无咎",
+      "title": "幽冥魔宗·宗主",
+      "role": "爆发输出（BOSS）",
+      "element": "火",
+      "faction": "幽冥魔宗",
+      "rarity": 5,
+      "realm": "元婴后期",
+      "weapon": "血卷「无咎」",
+      "base_stats": { "hp": 9200, "atk": 268, "def": 148, "spd": 124, "crit": 0.18, "crit_dmg": 1.8 },
+      "growth": { "hp": 610, "atk": 21.0, "def": 9.8, "spd": 1.2 },
+      "skills": ["fentian_lihuo", "huanyue_mixin"],
+      "passive": {
+        "name": "血卷噬灵",
+        "desc": "每击杀一个单位回复 8% 最大生命；生命低于 30% 时进入「魔化」，攻击提升 35%、移速提升 20%。"
+      },
+      "personality": "礼数周全到令人发寒，杀人前一定先敬一杯茶。",
+      "story": "本是被灭门的书香子弟，用三百年把仇人所在的整座城池炼成了一件法宝。他要的从来不是天下，是名单。",
+      "art": { "portrait": "art/characters/char_04_yinwujiu.png", "turnaround": null },
+      "model_notes": {
+        "height_cm": 186,
+        "head_body_ratio": "7.6 头身",
+        "palette": ["#1A1416", "#5E1E1E", "#B03A2E", "#D9A441"],
+        "silhouette": "巨大黑羽披肩 + 曳地长袍，横向肩宽与拖地布尾构成「倒三角 + 长尾」，适合做压迫感",
+        "material": ["黑羽（多层 alpha 面片）", "暗红丝绸", "魔纹自发光（emissive 强度 2.0）"]
+      }
+    },
+    {
+      "id": "yijiu",
+      "name": "亦九",
+      "title": "白狐一族·九尾",
+      "role": "刺客控制",
+      "element": "冰",
+      "faction": "白狐一族",
+      "rarity": 4,
+      "realm": "金丹初期",
+      "weapon": "灵珠「照雪」",
+      "base_stats": { "hp": 3400, "atk": 204, "def": 84, "spd": 142, "crit": 0.22, "crit_dmg": 1.7 },
+      "growth": { "hp": 240, "atk": 17.6, "def": 5.8, "spd": 1.5 },
+      "skills": ["taiyin_hanshui", "huanyue_mixin", "tayun_gangfeng"],
+      "passive": {
+        "name": "九尾幻身",
+        "desc": "每次闪避留下一个狐影分身，分身继承 30% 攻击并在 3 秒后自爆造成冰伤。"
+      },
+      "personality": "活了三百年仍然像个孩子，最怕别人认真跟她说话。",
+      "story": "白狐一族的最后一条九尾，族地被冰封那夜她正在山下偷酒喝，回来时只剩雪。",
+      "art": { "portrait": "art/characters/char_05_yijiu.png", "turnaround": null },
+      "model_notes": {
+        "height_cm": 158,
+        "head_body_ratio": "6.6 头身",
+        "palette": ["#F6F3FA", "#C9BCE4", "#6B4E8C", "#8FD6E8"],
+        "silhouette": "九条大尾巴是核心剪影，需做独立骨骼链（每尾 4 节）；狐耳与赤足强化非人感",
+        "material": ["毛发（fuzz shader，边缘透光）", "薄纱短襟", "灵珠自发光 + 内部流动"]
+      }
+    }
+  ]
+}

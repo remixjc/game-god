@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b1517">
+  <meta name="description" content="《九霄问道》是一款国风回合制修仙小游戏。入青云、访落霞、闯幽冥，寻回散落的九霄残卷。">
+  <title>九霄问道 · 修仙历练</title>
+  <link rel="icon" href="./public-assets/spell_01_yujian_liuguang.webp" type="image/webp">
+  <link rel="preload" as="image" href="./public-assets/map_02_qingyun_sect.webp">
+  <link rel="stylesheet" href="./style.css">
+  <script type="module" src="./src/app.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到正文</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <button class="brand" type="button" data-view="journey" aria-label="九霄问道首页">
+        <span class="brand-mark" aria-hidden="true"><span>道</span></span>
+        <span><strong>九霄问道</strong><small>九 州 修 行 录</small></span>
+      </button>
+      <nav class="navigation" aria-label="游戏导航">
+        <button type="button" data-view="journey"><span data-icon="compass"></span>修行历练</button>
+        <button type="button" data-view="map"><span data-icon="map"></span>九州舆图</button>
+        <button type="button" data-view="spells"><span data-icon="book"></span>法术图鉴</button>
+      </nav>
+      <div class="header-actions">
+        <span class="header-wallet" id="wallet"></span>
+        <button class="icon-button" type="button" data-action="settings" aria-label="设置" title="设置"><span data-icon="settings"></span></button>
+      </div>
+    </div>
+  </header>
+  <main id="main" class="shell" tabindex="-1">
+    <p class="loading">正在开启九州云海……</p>
+  </main>
+  <footer class="site-footer shell">
+    <span><span class="small-emblem" aria-hidden="true">◆</span> 九霄问道 <span class="footer-divider">/</span> 九 州 修 行 录</span>
+    <span id="save-status"><i class="status-dot"></i> 进度保存在此浏览器</span>
+  </footer>
+  <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
+  <div class="sr-only" id="announcement" role="status"></div>
+</body>
+</html>

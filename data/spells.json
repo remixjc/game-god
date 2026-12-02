@@ -1,0 +1,210 @@
+{
+  "schema_version": "1.0",
+  "game": "九霄问道",
+  "note": "数值为可玩性基线（角色攻击力 100 为基准），可直接映射到战斗系统；scaling 中的系数为倍率。",
+  "rarity_order": ["R", "SR", "SSR"],
+  "elements": ["金", "木", "水", "火", "土", "雷", "冰", "风", "幻"],
+  "spells": [
+    {
+      "id": "yujian_liuguang",
+      "name": "御剑流光",
+      "school": "剑修",
+      "element": "金",
+      "type": "attack",
+      "rarity": "R",
+      "unlock_realm": "炼气期",
+      "cost": { "spirit": 12 },
+      "cooldown": 3.0,
+      "cast_time": 0.25,
+      "range": 12,
+      "effects": [
+        { "kind": "damage", "scaling": { "atk": 1.2 }, "shape": "line", "pierce": 1 }
+      ],
+      "tags": ["单体", "穿透", "低耗"],
+      "desc": "凝气于剑，一线青光破空。伤害中等但冷却极短，是剑修最稳定的输出循环起手式。",
+      "vfx_brief": "青白剑气螺旋 + 鎏金火星拖尾，0.3 秒蓄力后瞬发",
+      "icon": "art/spells/spell_01_yujian_liuguang.png",
+      "icon_256": "art/spells/icons_256/spell_01_yujian_liuguang.png"
+    },
+    {
+      "id": "jiuxiao_leifu",
+      "name": "九霄雷符",
+      "school": "符箓",
+      "element": "雷",
+      "type": "attack",
+      "rarity": "SR",
+      "unlock_realm": "筑基期",
+      "cost": { "spirit": 28 },
+      "cooldown": 8.0,
+      "cast_time": 0.6,
+      "range": 15,
+      "effects": [
+        { "kind": "damage", "scaling": { "atk": 1.8 }, "shape": "circle", "radius": 4.5 },
+        { "kind": "debuff", "status": "麻痹", "duration": 1.5, "chance": 0.6 }
+      ],
+      "tags": ["范围", "控制", "雷"],
+      "desc": "掷符引天雷，符纸燃尽的瞬间雷柱落下。范围伤害附带麻痹，适合打断敌方读条。",
+      "vfx_brief": "符纸悬空 → 紫金雷柱贯穿 → 电弧放射 6 道",
+      "icon": "art/spells/spell_02_jiuxiao_leifu.png",
+      "icon_256": "art/spells/icons_256/spell_02_jiuxiao_leifu.png"
+    },
+    {
+      "id": "taiyin_hanshui",
+      "name": "太阴寒水诀",
+      "school": "水系",
+      "element": "冰",
+      "type": "control",
+      "rarity": "SR",
+      "unlock_realm": "筑基期",
+      "cost": { "spirit": 24 },
+      "cooldown": 10.0,
+      "cast_time": 0.8,
+      "range": 10,
+      "effects": [
+        { "kind": "damage", "scaling": { "atk": 0.9 }, "shape": "circle", "radius": 5 },
+        { "kind": "debuff", "status": "冰冻", "duration": 2.0 },
+        { "kind": "debuff", "status": "减速", "value": 0.4, "duration": 4.0 }
+      ],
+      "tags": ["范围", "控制", "冰"],
+      "desc": "引太阴月华化水成冰，六角冰晶阵锁住一片区域。伤害偏低，但冰冻与减速的控场价值极高。",
+      "vfx_brief": "水球旋转 → 冰棱爆开 → 地面六角冰晶阵 4 秒",
+      "icon": "art/spells/spell_03_taiyin_hanshui.png",
+      "icon_256": "art/spells/icons_256/spell_03_taiyin_hanshui.png"
+    },
+    {
+      "id": "fentian_lihuo",
+      "name": "焚天离火",
+      "school": "火系",
+      "element": "火",
+      "type": "attack",
+      "rarity": "SR",
+      "unlock_realm": "筑基期",
+      "cost": { "spirit": 30 },
+      "cooldown": 9.0,
+      "cast_time": 1.0,
+      "range": 14,
+      "effects": [
+        { "kind": "damage", "scaling": { "atk": 2.0 }, "shape": "cone", "angle": 70, "radius": 8 },
+        { "kind": "dot", "scaling": { "atk": 0.25 }, "duration": 5.0, "tick": 1.0 }
+      ],
+      "tags": ["范围", "持续伤害", "火"],
+      "desc": "掌心离火化莲，火莲绽开时火舌成巨龙横扫。爆发最高的中阶法术，但吟唱较长、易被打断。",
+      "vfx_brief": "火焰莲台 → 龙形火舌扇形喷出 → 地面余烬燃烧 5 秒",
+      "icon": "art/spells/spell_04_fentian_lihuo.png",
+      "icon_256": "art/spells/icons_256/spell_04_fentian_lihuo.png"
+    },
+    {
+      "id": "qingmu_huichun",
+      "name": "青木回春",
+      "school": "木系",
+      "element": "木",
+      "type": "heal",
+      "rarity": "R",
+      "unlock_realm": "炼气期",
+      "cost": { "spirit": 20 },
+      "cooldown": 12.0,
+      "cast_time": 0.5,
+      "range": 9,
+      "effects": [
+        { "kind": "heal", "scaling": { "max_hp": 0.18 }, "shape": "single" },
+        { "kind": "hot", "scaling": { "max_hp": 0.02 }, "duration": 6.0, "tick": 1.0 }
+      ],
+      "tags": ["治疗", "持续回复", "丹修"],
+      "desc": "青藤凝环、玉芝吐息。瞬回 18% 最大生命，并有 6 秒持续回复，是续航核心。",
+      "vfx_brief": "青藤环绕脚下 → 玉芝光晕绽放 → 萤火光点上升",
+      "icon": "art/spells/spell_05_qingmu_huichun.png",
+      "icon_256": "art/spells/icons_256/spell_05_qingmu_huichun.png"
+    },
+    {
+      "id": "xuangui_zhenyue",
+      "name": "玄龟镇岳印",
+      "school": "土系",
+      "element": "土",
+      "type": "defense",
+      "rarity": "SR",
+      "unlock_realm": "筑基期",
+      "cost": { "spirit": 26 },
+      "cooldown": 15.0,
+      "cast_time": 0.4,
+      "range": 0,
+      "effects": [
+        { "kind": "shield", "scaling": { "max_hp": 0.25 }, "duration": 8.0 },
+        { "kind": "buff", "status": "嘲讽", "radius": 6, "duration": 3.0 },
+        { "kind": "buff", "status": "减伤", "value": 0.2, "duration": 8.0 }
+      ],
+      "tags": ["护盾", "嘲讽", "坦克"],
+      "desc": "玄龟负岳，印成则山岳加身。为自身附加 25% 最大生命护盾并强制周围敌人攻击自己，团战开团利器。",
+      "vfx_brief": "古印砸地 → 龟甲纹路扩散 → 山岳虚影笼罩角色",
+      "icon": "art/spells/spell_06_xuangui_zhenyue.png",
+      "icon_256": "art/spells/icons_256/spell_06_xuangui_zhenyue.png"
+    },
+    {
+      "id": "huanyue_mixin",
+      "name": "幻月迷心咒",
+      "school": "幻术",
+      "element": "幻",
+      "type": "control",
+      "rarity": "SSR",
+      "unlock_realm": "金丹期",
+      "cost": { "spirit": 35 },
+      "cooldown": 18.0,
+      "cast_time": 1.2,
+      "range": 11,
+      "effects": [
+        { "kind": "debuff", "status": "混乱", "duration": 3.0, "boss_duration_ratio": 0.5 },
+        { "kind": "debuff", "status": "命中下降", "value": 0.25, "duration": 6.0 }
+      ],
+      "tags": ["控制", "削弱", "BOSS 特化"],
+      "desc": "月华成蝶，蝶影入梦。使目标陷入混乱转而攻击同伴，对首领效果减半——是高难本的开门技能。",
+      "vfx_brief": "弯月浮现 → 紫雾蝶群扑向目标 → 目标头顶幻月标记",
+      "icon": "art/spells/spell_07_huanyue_mixin.png",
+      "icon_256": "art/spells/icons_256/spell_07_huanyue_mixin.png"
+    },
+    {
+      "id": "wanjian_guizong",
+      "name": "万剑归宗",
+      "school": "剑修",
+      "element": "金",
+      "type": "ultimate",
+      "rarity": "SSR",
+      "unlock_realm": "金丹期",
+      "cost": { "spirit": 60 },
+      "cooldown": 45.0,
+      "cast_time": 2.0,
+      "range": 30,
+      "effects": [
+        { "kind": "damage", "scaling": { "atk": 5.0 }, "shape": "arena" },
+        { "kind": "damage", "scaling": { "atk": 0.5 }, "shape": "arena", "hits": 8 }
+      ],
+      "conditions": [{ "kind": "stack", "name": "剑意", "min": 3 }],
+      "tags": ["全屏", "终结技", "需层数"],
+      "desc": "三花聚顶，万剑朝宗。需 3 层剑意方可施展，全屏剑雨造成 500% 攻击伤害并追加 8 段剑影。",
+      "vfx_brief": "角色升空 → 剑轮成形 → 万剑依次贯地，屏幕闪白",
+      "icon": "art/spells/spell_08_wanjian_guizong.png",
+      "icon_256": "art/spells/icons_256/spell_08_wanjian_guizong.png"
+    },
+    {
+      "id": "tayun_gangfeng",
+      "name": "踏云罡风",
+      "school": "身法",
+      "element": "风",
+      "type": "movement",
+      "rarity": "R",
+      "unlock_realm": "炼气期",
+      "cost": { "spirit": 15 },
+      "cooldown": 6.0,
+      "cast_time": 0.0,
+      "range": 9,
+      "effects": [
+        { "kind": "blink", "distance": 9, "iframes": 0.3 },
+        { "kind": "buff", "status": "移速提升", "value": 0.3, "duration": 3.0 },
+        { "kind": "buff", "status": "闪避提升", "value": 0.15, "duration": 3.0 }
+      ],
+      "tags": ["位移", "免伤帧", "身法"],
+      "desc": "踏罡步斗，借风而行。短距瞬移并附带 0.3 秒无敌帧，既是走位也是保命。",
+      "vfx_brief": "脚下云涡炸开 → 残影留在原地 → 落地风痕淡出",
+      "icon": "art/spells/spell_09_tayun_gangfeng.png",
+      "icon_256": "art/spells/icons_256/spell_09_tayun_gangfeng.png"
+    }
+  ]
+}

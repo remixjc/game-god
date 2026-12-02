@@ -1,0 +1,65 @@
+{
+  "schema_version": "1.0",
+  "game": "九霄问道",
+  "world": {
+    "name": "九州云海",
+    "art": "art/maps/map_01_jiuzhou_world.png",
+    "size": [2047, 1152],
+    "lore": "千年前「天裂之变」后，灵气潮汐紊乱，九州大陆整块浮于云海之上，上古秘境随潮汐浮沉。正魔两道争夺的《九霄残卷》散落七处，每处皆有守境之灵。"
+  },
+  "regions": [
+    { "id": "qingyun", "name": "青云山脉", "dir": "中", "element": "金", "realm_range": ["炼气期", "金丹期"], "faction": "青云剑宗", "note": "主角出生地，剑修门派核心区" },
+    { "id": "danxia", "name": "丹霞谷", "dir": "西南", "element": "木", "realm_range": ["炼气期", "元婴期"], "faction": "丹霞谷", "note": "灵草丰茂，炼丹与交易" },
+    { "id": "luoxia", "name": "落霞平原", "dir": "东南", "element": "水", "realm_range": ["炼气期", "筑基期"], "faction": "中立", "note": "坊市与凡人城镇，新手区" },
+    { "id": "youming", "name": "幽冥裂谷", "dir": "北", "element": "火", "realm_range": ["金丹期", "化神期"], "faction": "幽冥魔宗", "note": "魔道据点，高难副本入口" },
+    { "id": "hanlin", "name": "白狐寒林", "dir": "极北", "element": "冰", "realm_range": ["筑基期", "金丹期"], "faction": "白狐一族", "note": "妖族领地，冰封遗迹" },
+    { "id": "donghai", "name": "东浮仙岛", "dir": "东", "element": "风", "realm_range": ["元婴期", "大乘期"], "faction": "散修", "note": "悬浮群岛，终局区域" },
+    { "id": "xiyue", "name": "西岳雪山", "dir": "西", "element": "土", "realm_range": ["筑基期", "元婴期"], "faction": "无", "note": "古战场遗迹，野外 BOSS" }
+  ],
+  "scenes": [
+    {
+      "id": "qingyun_sect",
+      "name": "青云剑宗",
+      "kind": "hub",
+      "art": "art/maps/map_02_qingyun_sect.png",
+      "size": [2047, 1152],
+      "realm_range": "炼气期 - 金丹期",
+      "layout": "五座浮峰以石桥与锁链相连：主峰（大殿/传功）、剑阁峰（技能升级）、丹房峰（炼药）、剑冢峰（装备/试炼）、望云峰（传送阵）",
+      "interactables": ["传功长老", "剑冢守灵（试炼）", "丹房炉鼎", "传送阵"],
+      "env_notes": "晨光斜射、云海流动，远景层次 5 层：云海底 → 远峰 → 石桥 → 近峰 → 檐角前景框",
+      "bgm": "古琴 + 尺八，慢板"
+    },
+    {
+      "id": "youming_secret",
+      "name": "幽冥秘境",
+      "kind": "dungeon",
+      "art": "art/maps/map_03_youming_secret.png",
+      "size": [2047, 1152],
+      "realm_range": "金丹期 - 化神期",
+      "stages": ["锁链甬道（杂兵）", "鬼火石殿（精英）", "青铜古门（首领：殷无咎）"],
+      "mechanics": ["幽冥瘴气：每秒掉 1% 生命，需在鬼火处回气", "青铜门符文：需击败 3 只灯奴才开门"],
+      "loot": ["《九霄残卷·火篇》", "魔纹披风（外观）", "幽蓝魂晶（强化材料）"],
+      "env_notes": "冷蓝紫主调，唯一暖色来自鬼火与门缝金光；雾气体积光做深度分层",
+      "bgm": "低频鼓点 + 女声吟唱"
+    },
+    {
+      "id": "luoxia_market",
+      "name": "落霞坊市",
+      "kind": "town",
+      "art": "art/maps/map_04_luoxia_market.png",
+      "size": [2047, 1152],
+      "realm_range": "全期",
+      "layout": "沿河两岸主街，石拱桥连接南北；北岸符箓丹药摊、南岸法宝炼器铺，河心莲花灯可许愿（随机 buff）",
+      "interactables": ["商铺 NPC ×6", "悬赏榜（日常任务）", "渡船（快速移动）", "拍卖行"],
+      "env_notes": "黄昏暖橙 + 灯笼暖黄，是全局唯一的暖色区域，用于情绪缓冲",
+      "bgm": "市井笛声 + 人声环境音"
+    }
+  ],
+  "level_flow": [
+    { "chapter": 1, "scene": "luoxia_market", "goal": "初入坊市，结识沈青璃，完成第一笔悬赏" },
+    { "chapter": 2, "scene": "qingyun_sect", "goal": "拜入青云剑宗，剑冢试炼觉醒剑意" },
+    { "chapter": 3, "scene": "youming_secret", "goal": "追查魔宗线索，首次遭遇殷无咎（不可战胜，剧情战）" },
+    { "chapter": 4, "scene": "hanlin", "goal": "北上寒林，与亦九结盟，取《九霄残卷·冰篇》" },
+    { "chapter": 5, "scene": "donghai", "goal": "终局：东浮仙岛，天裂之变真相" }
+  ]
+}
