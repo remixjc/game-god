@@ -314,7 +314,7 @@ function movePortraits(stage, beat, theme, contact) {
   return animations;
 }
 
-function playBeat(stage, canvas, ctx, output, beat, signal, onImpact) {
+function playBeat(stage, canvas, ctx, output, beat, signal, { onCast, onImpact }) {
   const theme = themes[beat.effect];
   const duration = theme[3];
   const contact = theme[0] === 'rain' ? .57 : .37;
@@ -336,6 +336,7 @@ function playBeat(stage, canvas, ctx, output, beat, signal, onImpact) {
     let landed = false;
     output.textContent = beat.caption ?? '';
     stage.dataset.effect = beat.effect;
+    onCast(beat);
     const animations = movePortraits(stage, beat, theme, contact);
     function cleanup() {
       cancelAnimationFrame(frame);
@@ -380,15 +381,18 @@ function playBeat(stage, canvas, ctx, output, beat, signal, onImpact) {
   });
 }
 
-export async function playBattleEffects(stage, beats, signal, onImpact) {
+export async function playBattleEffects(stage, beats, signal, cues) {
   const canvas = stage?.querySelector('canvas');
   const ctx = canvas?.getContext('2d');
-  if (!ctx || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) return;
+  if (!ctx || matchMedia('(prefers-reduced-motion: reduce)').matches || document.hidden) {
+    cues.onSkip(beats);
+    return;
+  }
   const output = stage.querySelector('.battle-cue');
   try {
     for (const beat of beats) {
       if (signal.aborted) break;
-      await playBeat(stage, canvas, ctx, output, beat, signal, onImpact);
+      await playBeat(stage, canvas, ctx, output, beat, signal, cues);
     }
   } finally {
     output.textContent = '';

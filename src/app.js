@@ -1,4 +1,5 @@
-import { playBattleEffects } from './battle-fx.js';
+import { createBattleAudio } from './battle-audio.js';
+import { playBattleEffects } from './battle-fx.js?v=3';
 import {
   addJournal, beginBattle, canLearn, chapters, cooldownTurns, freshGame, intentFor,
   ranks, realms, snapshots, spellBlock, takeTurn, turnDescriptions
@@ -9,6 +10,7 @@ const dialog = document.querySelector('#dialog');
 const live = document.querySelector('#announcement');
 const storageKey = 'jiuxiao-wendao-v1';
 const numerals = ['一', '二', '三'];
+const battleAudio = createBattleAudio();
 const icons = {
   compass: '<circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2.1 4.9-4.9 2.1 2.1-4.9Z"/>',
   map: '<path d="M3 6.5 9 4l6 2.5L21 4v14l-6 2.5L9 18l-6 2.5zM9 4v14m6-11.5v14"/>',
@@ -27,6 +29,8 @@ const icons = {
   time: '<circle cx="12" cy="12" r="8"/><path d="M12 7v5l3 2"/>',
   check: '<path d="m5 12 4 4L19 6"/>',
   close: '<path d="m6 6 12 12M18 6 6 18"/>',
+  volume: '<path d="M3 9v6h4l5 4V5L7 9H3zm13-1a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/>',
+  mute: '<path d="M3 9v6h4l5 4V5L7 9H3zm13 1 5 5m0-5-5 5"/>',
   guide: '<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3h.01"/>'
 };
 const icon = (name, size = 18) => `<svg aria-hidden="true" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round">${icons[name] ?? ''}</svg>`;
@@ -81,6 +85,23 @@ function panelHeading(symbol, title, extra = '') {
 
 function button(label, action, symbol = '', variant = 'primary', attributes = '') {
   return `<button type="button" class="button button--${variant}" data-action="${action}" ${attributes}>${label}${symbol ? icon(symbol, 17) : ''}</button>`;
+}
+
+function audioToggleContent() {
+  return `${icon(battleAudio.muted ? 'mute' : 'volume', 17)}<span>${battleAudio.muted ? '静音' : '音效'}</span>`;
+}
+
+function audioToggle(className) {
+  return `<button type="button" class="${className} audio-toggle" role="switch" aria-label="战斗音效" aria-checked="${!battleAudio.muted}" data-action="toggle-audio">${audioToggleContent()}</button>`;
+}
+
+function toggleAudio() {
+  battleAudio.setMuted(!battleAudio.muted);
+  if (!battleAudio.muted) battleAudio.activate();
+  document.querySelectorAll('[data-action="toggle-audio"]').forEach(control => {
+    control.setAttribute('aria-checked', String(!battleAudio.muted));
+    control.innerHTML = audioToggleContent();
+  });
 }
 
 function meter(label, value, max, kind) {
@@ -183,7 +204,8 @@ function battleScreen(chapter) {
   const subtitle = won ? (state.chapter === 2 ? '九霄残卷已寻回' : '历练成功') : '历练失利';
   const defenseText = [battle.shield ? `护盾 ${battle.shield}` : '', battle.regrowth ? '回春' : ''].filter(Boolean).join(' · ');
   return `<div class="location-line"><span>${icon('sword', 16)} ${chapterNumber(state.chapter)}<span class="location-separator"></span>${chapter.quest}</span>
-    <button type="button" class="text-button" data-action="help">${icon('guide', 16)} 操作指南</button></div>
+    <div class="battle-tools">${audioToggle('text-button')}
+    <button type="button" class="text-button" data-action="help">${icon('guide', 16)} 操作指南</button></div></div>
   <div class="dashboard battle-layout"><div class="dashboard-main">
     <section class="battlefield ${active ? 'battlefield--active' : ''}">
       <img class="battle-bg" src="${image(scene.art)}" alt="">
@@ -320,6 +342,7 @@ function showHelp() {
 function showSettings() {
   showDialog('游戏设置', `<div class="dialog-body settings-list">
     <p>当前的修行进度保存在此浏览器。</p>
+    <div class="settings-audio"><span>战斗音效</span>${audioToggle('button button--outline')}</div>
     ${button('查看修行指南', 'help', 'guide', 'outline')}
     ${button('重新开始修行', 'confirm-reset', 'chevron', 'outline')}
   </div>`);
@@ -351,6 +374,7 @@ function showShop() {
 
 function start() {
   stopBattleEffects();
+  battleAudio.activate();
   beginBattle(state, ranks(state, character));
   save();
   render();
@@ -362,6 +386,7 @@ function start() {
 function stopBattleEffects() {
   activeTurn?.abort();
   activeTurn = null;
+  battleAudio.stop();
 }
 
 function showImpact(stage, beat) {
@@ -377,6 +402,8 @@ async function act(move) {
   if (activeTurn) return;
   const turn = takeTurn(state, move, state.battle?.stats, ladder);
   if (!turn) return;
+  battleAudio.activate();
+  battleAudio.stop();
   save();
   const stage = main.querySelector('.battlefield');
   const actions = main.querySelector('.battle-actions');
@@ -385,7 +412,14 @@ async function act(move) {
   actions.setAttribute('aria-busy', 'true');
   actions.querySelectorAll('button:not(:disabled)').forEach(control => control.setAttribute('aria-disabled', 'true'));
   try {
-    await playBattleEffects(stage, turn.beats, controller.signal, beat => showImpact(stage, beat));
+    await playBattleEffects(stage, turn.beats, controller.signal, {
+      onCast: battleAudio.cast,
+      onImpact(beat) {
+        showImpact(stage, beat);
+        battleAudio.impact(beat);
+      },
+      onSkip: battleAudio.playCompact
+    });
   } finally {
     if (activeTurn === controller) {
       activeTurn = null;
@@ -442,6 +476,7 @@ document.addEventListener('click', event => {
     case 'filter': spellFilter = value; render(true); break;
     case 'help': showHelp(); break;
     case 'settings': showSettings(); break;
+    case 'toggle-audio': toggleAudio(); break;
     case 'shop': showShop(); break;
     case 'buy':
       if (state.stones >= 18) {
@@ -493,6 +528,10 @@ document.addEventListener('keydown', event => {
     const move = moves[event.key.toLowerCase()];
     if (move) act(move);
   }
+});
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) battleAudio.stop();
 });
 
 async function getData(file) {
