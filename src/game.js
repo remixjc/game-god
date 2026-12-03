@@ -169,13 +169,14 @@ function applySpell(spell, battle, stats, state, intent, events) {
 function enemyTurn(battle, stats, chapter, intent, response, events) {
   if (response) {
     events.push(response === 'evade' ? `你踏云闪过${intent.name}。` : `${chapter.enemy}的「${intent.name}」被打断。`);
-    return;
+    return null;
   }
   if (intent.kind === 'ward') {
     battle.ward = true;
     events.push(`${chapter.enemy}施展「${intent.name}」，下回合受到的直击伤害降低。`);
-    return;
+    return { effect: 'ward', side: 'enemy', caption: intent.name };
   }
+  const before = battle.hp;
   let damage = Math.max(1, intent.power - Math.floor(stats.defense / 4));
   if (battle.mitigation) damage = Math.round(damage * 0.8);
   if (battle.weaken) damage = Math.round(damage * 0.65);
@@ -183,6 +184,9 @@ function enemyTurn(battle, stats, chapter, intent, response, events) {
   battle.shield -= absorbed;
   battle.hp = Math.max(0, battle.hp - (damage - absorbed));
   events.push(`${chapter.enemy}使出「${intent.name}」，你受到 ${damage - absorbed} 点伤害${absorbed ? `（护盾抵挡 ${absorbed}）` : ''}。`);
+  const effect = chapter === chapters[1] ? 'frost' : chapter === chapters[2] ? 'fire' : 'enemySlash';
+  return { effect, side: 'player', from: 'enemy', caption: intent.name, heavy: intent.kind === 'heavy',
+    hp: battle.hp, amount: battle.hp - before, blocked: absorbed > 0 };
 }
 
 export function takeTurn(state, move, stats, ladder) {
@@ -191,6 +195,8 @@ export function takeTurn(state, move, stats, ladder) {
   const chapter = chapters[state.chapter];
   const intent = intentFor(chapter, battle);
   const events = [];
+  const beats = [];
+  const before = { hp: battle.hp, enemyHp: battle.enemyHp, shield: battle.shield };
   let response = '';
 
   if (typeof move === 'object') {
@@ -212,9 +218,23 @@ export function takeTurn(state, move, stats, ladder) {
     return null;
   }
 
+  const spell = typeof move === 'object' ? move : null;
+  const self = spell ? ['heal', 'defense', 'movement'].includes(spell.type) : move !== 'strike';
+  const side = self ? 'player' : 'enemy';
+  beats.push({
+    effect: spell?.id ?? move, side, from: 'player',
+    caption: spell?.name ?? { strike: '挥剑', guard: '吐纳', pill: '回春丹' }[move],
+    hp: self ? battle.hp : battle.enemyHp,
+    amount: self ? battle.hp - before.hp : battle.enemyHp - before.enemyHp,
+    shield: self ? Math.max(0, battle.shield - before.shield) : 0,
+    response, blocked: !self && battle.ward && before.enemyHp !== battle.enemyHp
+  });
+
   battle.ward = false;
   if (battle.burn && battle.enemyHp > 0) {
+    const beforeBurn = battle.enemyHp;
     const damage = dealDamage(battle, Math.round(stats.attack * 0.25));
+    beats.push({ effect: 'burn', side: 'enemy', caption: '离火灼烧', hp: battle.enemyHp, amount: battle.enemyHp - beforeBurn });
     events.push(`离火灼烧敌方，造成 ${damage} 点伤害。`);
     battle.burn -= 1;
   }
@@ -230,13 +250,18 @@ export function takeTurn(state, move, stats, ladder) {
       events.push('你再次通过了本章历练。');
     }
   } else {
-    enemyTurn(battle, stats, chapter, intent, response, events);
+    const counter = enemyTurn(battle, stats, chapter, intent, response, events);
+    if (counter) beats.push(counter);
     if (battle.hp <= 0) {
       battle.outcome = 'loss';
       events.push('灵脉已竭。回到营地整息后，即可重新挑战。');
     } else {
       if (battle.regrowth) {
+        const beforeHeal = battle.hp;
         battle.hp = Math.min(stats.hp, battle.hp + Math.round(stats.hp * 0.045));
+        if (battle.hp > beforeHeal) {
+          beats.push({ effect: 'regrowth', side: 'player', caption: '持续回春', hp: battle.hp, amount: battle.hp - beforeHeal });
+        }
         battle.regrowth -= 1;
       }
       battle.mitigation = Math.max(0, battle.mitigation - 1);
@@ -248,5 +273,5 @@ export function takeTurn(state, move, stats, ladder) {
     }
   }
   battle.events = [...events.reverse(), ...battle.events].slice(0, 20);
-  return battle.events[0];
+  return { message: battle.events[0], beats };
 }

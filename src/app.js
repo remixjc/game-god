@@ -1,7 +1,8 @@
+import { playBattleEffects } from './battle-fx.js';
 import {
   addJournal, beginBattle, canLearn, chapters, cooldownTurns, freshGame, intentFor,
   ranks, realms, snapshots, spellBlock, takeTurn, turnDescriptions
-} from './game.js';
+} from './game.js?v=2';
 
 const main = document.querySelector('#main');
 const dialog = document.querySelector('#dialog');
@@ -41,7 +42,7 @@ let maps;
 let ladder;
 let character;
 let storageAvailable = true;
-let flash = '';
+let activeTurn = null;
 let dialogFocus = null;
 
 document.querySelectorAll('[data-icon]').forEach(item => { item.innerHTML = icon(item.dataset.icon); });
@@ -84,7 +85,7 @@ function button(label, action, symbol = '', variant = 'primary', attributes = ''
 
 function meter(label, value, max, kind) {
   return `<div class="stat-meter">
-    <div class="stat-label"><span>${label}</span><span>${value}<span class="dim"> / ${max}</span></span></div>
+    <div class="stat-label"><span>${label}</span><span><span data-meter-value>${value}</span><span class="dim"> / ${max}</span></span></div>
     <div class="meter-track meter--${kind}" role="meter" aria-label="${label}" aria-valuemin="0" aria-valuemax="${max}" aria-valuenow="${value}"><span style="--meter:${value / max * 100}%"></span></div>
   </div>`;
 }
@@ -184,9 +185,10 @@ function battleScreen(chapter) {
   return `<div class="location-line"><span>${icon('sword', 16)} ${chapterNumber(state.chapter)}<span class="location-separator"></span>${chapter.quest}</span>
     <button type="button" class="text-button" data-action="help">${icon('guide', 16)} 操作指南</button></div>
   <div class="dashboard battle-layout"><div class="dashboard-main">
-    <section class="battlefield ${flash ? 'battlefield--pulse' : ''}">
+    <section class="battlefield ${active ? 'battlefield--active' : ''}">
       <img class="battle-bg" src="${image(scene.art)}" alt="">
-      <header class="battle-top"><span>${chapter.title}</span><span>第 ${battle.round} 回合</span></header>
+      <div class="battle-mist" aria-hidden="true"></div>
+      <header class="battle-top"><span>${chapter.title}</span><span class="battle-cue" aria-hidden="true"></span><span>第 ${battle.round} 回合</span></header>
       <div class="combatants">
         <article class="fighter fighter--player">
           <div class="fighter-portrait"><img src="${image(character.art.portrait)}" alt=""></div>
@@ -202,6 +204,7 @@ function battleScreen(chapter) {
           <div class="enemy-intent ${intent.kind === 'heavy' ? 'enemy-intent--heavy' : ''}">${active ? icon(intent.kind === 'ward' ? 'shield' : 'flame', 15) + ' 预兆：' + intent.name + (intent.enraged ? ' · 魔化' : '') : icon(won ? 'check' : 'sword', 15) + (won ? ' 对手已败' : ' 对手获胜')}${active && battle.ward ? '<span> · 护体中</span>' : ''}</div></div>
         </article>
       </div>
+      <canvas class="battle-effects" aria-hidden="true"></canvas>
     </section>
     ${active ? `<section class="panel battle-actions">${panelHeading('sword', '选择招式', '<span class="quiet-tag action-tip">数字键 1–4 施法</span>')}
       <div class="battle-spells">${state.loadout.map((id, index) => battleSpell(spells.get(id), index)).join('')}</div>
@@ -285,6 +288,7 @@ function render(keepFocus = false) {
 
 function navigate(destination) {
   if (destination !== view) {
+    stopBattleEffects();
     view = destination;
     render();
     main.focus({ preventScroll: true });
@@ -306,7 +310,7 @@ dialog.addEventListener('close', () => {
 
 function showHelp() {
   showDialog('修行指南', `<div class="dialog-body guide-list">
-    <p>每回合先看敌方预兆，再选择一个行动。施展法术、挥剑、吐纳或服丹后，对方会立即应招。</p>
+    <p>每回合先看敌方预兆，再选择一个行动。施法、挥剑、吐纳或服丹后，等待双方动作结算。</p>
     <p><strong>数字键 1–4</strong> 施展对应法术。法术消耗灵力，回合结束时自然回复 9 点。雷符和寒水可打断蓄力。</p>
     <p><strong>A 挥剑</strong> 积攒剑意，<strong>G 吐纳</strong> 叠护盾、回灵力。三层剑意可在金丹期施展万剑归宗。</p>
     <p>每通过一章可突破一个境界。战斗和历练进度会随操作保存。</p>
@@ -346,7 +350,7 @@ function showShop() {
 }
 
 function start() {
-  flash = '';
+  stopBattleEffects();
   beginBattle(state, ranks(state, character));
   save();
   render();
@@ -355,14 +359,40 @@ function start() {
   notify(state.battle.events[0]);
 }
 
-function act(move) {
-  const message = takeTurn(state, move, state.battle?.stats, ladder);
-  if (!message) return;
-  flash = 'turn';
+function stopBattleEffects() {
+  activeTurn?.abort();
+  activeTurn = null;
+}
+
+function showImpact(stage, beat) {
+  if (beat.hp === undefined) return;
+  const kind = beat.side === 'player' ? 'health' : 'danger';
+  const meter = stage.querySelector(`.fighter--${beat.side} .meter--${kind}`);
+  meter.setAttribute('aria-valuenow', beat.hp);
+  meter.firstElementChild.style.setProperty('--meter', `${100 * beat.hp / Number(meter.getAttribute('aria-valuemax'))}%`);
+  meter.closest('.stat-meter').querySelector('[data-meter-value]').textContent = beat.hp;
+}
+
+async function act(move) {
+  if (activeTurn) return;
+  const turn = takeTurn(state, move, state.battle?.stats, ladder);
+  if (!turn) return;
   save();
-  render(true);
-  notify(message);
-  flash = '';
+  const stage = main.querySelector('.battlefield');
+  const actions = main.querySelector('.battle-actions');
+  const controller = new AbortController();
+  activeTurn = controller;
+  actions.setAttribute('aria-busy', 'true');
+  actions.querySelectorAll('button:not(:disabled)').forEach(control => control.setAttribute('aria-disabled', 'true'));
+  try {
+    await playBattleEffects(stage, turn.beats, controller.signal, beat => showImpact(stage, beat));
+  } finally {
+    if (activeTurn === controller) {
+      activeTurn = null;
+      render(!dialog.open);
+      notify(turn.message);
+    }
+  }
 }
 
 function travel(index) {
@@ -382,6 +412,7 @@ function travel(index) {
 }
 
 function camp() {
+  stopBattleEffects();
   state.battle = null;
   dialog.close();
   save();
@@ -392,7 +423,7 @@ function camp() {
 
 document.addEventListener('click', event => {
   const control = event.target.closest('button[data-action], button[data-view]');
-  if (!control || control.disabled || !state) return;
+  if (!control || control.disabled || control.getAttribute('aria-disabled') === 'true' || !state) return;
   if (control.dataset.view) {
     navigate(control.dataset.view);
     return;
@@ -450,7 +481,7 @@ document.addEventListener('click', event => {
 });
 
 document.addEventListener('keydown', event => {
-  if (view !== 'journey' || !state?.battle || state.battle.outcome || dialog.open ||
+  if (view !== 'journey' || activeTurn || !state?.battle || state.battle.outcome || dialog.open ||
       event.repeat || event.ctrlKey || event.altKey || event.metaKey || event.isComposing) return;
   if (/^[1-4]$/.test(event.key)) {
     const spell = spells.get(state.loadout[Number(event.key) - 1]);

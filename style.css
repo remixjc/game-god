@@ -188,8 +188,23 @@ kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; 
 .battlefield { position: relative; isolation: isolate; border: 1px solid #546c68; border-radius: 10px; overflow: hidden; background: #132226; }
 .battle-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; opacity: .5; }
 .battlefield::before { position: absolute; inset: 0; background: linear-gradient(0deg, #09181bf0, #12212549 68%, #101c20b8); z-index: -1; content: ""; }
-.battlefield--pulse { animation: pulse .36s ease-out; }
-@keyframes pulse { from { box-shadow: 0 0 22px #d4b77d55; } to { box-shadow: none; } }
+.battle-effects { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.battle-mist { position: absolute; z-index: -1; left: -25%; bottom: 13%; width: 150%; height: 56%; pointer-events: none; background: radial-gradient(ellipse at 62% 56%, #a6dfc22b, transparent 51%), radial-gradient(ellipse at 21% 69%, #5ba7a82b, transparent 54%); }
+.battlefield--active .battle-mist { animation: battle-mist 14s ease-in-out infinite alternate; }
+.battlefield--active .fighter-portrait img { animation: fighter-idle 4.8s ease-in-out infinite alternate; }
+.battlefield--active .fighter--enemy .fighter-portrait img { animation-delay: -2.7s; }
+@keyframes battle-mist {
+  from { transform: translateX(-7%) scaleY(.77); opacity: .42; }
+  to { transform: translateX(7%) scaleY(1.08); opacity: .86; }
+}
+@keyframes fighter-idle {
+  from { transform: scale(1.02) translateY(0); }
+  to { transform: scale(1.065) translateY(2px); }
+}
+.battlefield .meter-track > span { transition: width .24s ease-out; }
+.battle-cue { min-height: 23px; align-content: center; color: #fff1cc; text-align: center; font: 700 clamp(13px, 2vw, 20px) var(--serif); letter-spacing: .13em; text-shadow: 0 0 16px #ecc28e9e; }
+.battle-cue:empty { visibility: hidden; }
+.battle-actions[aria-busy="true"] button[aria-disabled] { cursor: wait; }
 .battle-top { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; font-size: 13px; color: #ead8ac; border-bottom: 1px solid #a4b3a340; letter-spacing: .09em; }
 .battle-top span:last-child { padding: 4px 8px; color: #e6e9e1; background: #112022de; border-radius: 4px; }
 .combatants { display: grid; grid-template-columns: minmax(0, 1fr) 33px minmax(0, 1fr); align-items: stretch; gap: 12px; padding: 21px; }
